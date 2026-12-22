@@ -34,8 +34,9 @@ test('make datagrid command names the class by its base name and the namespace b
         expect($generated)->toBeFile();
 
         $content = file_get_contents($generated);
-        preg_match('/^namespace .*$/m', $content, $namespaceLine);
-        preg_match('/^class .*$/m', $content, $classLine);
+        // Stops before \r too: a Windows checkout can give the stub CRLF line endings.
+        preg_match('/^namespace [^\r\n]*/m', $content, $namespaceLine);
+        preg_match('/^class [^\r\n]*/m', $content, $classLine);
 
         expect($namespaceLine[0] ?? null)->toBe("namespace {$namespace};")
             ->and($classLine[0] ?? null)->toBe("class {$class} extends DataGrid");
