@@ -19,13 +19,4 @@ class MakeChartCommand extends GeneratorCommand
     {
         return __DIR__.'/../../../stubs/make-chart.stub';
     }
-
-    public function replaceClass($stub, $name): string
-    {
-        $stub = parent::replaceClass($stub, $name);
-
-        $name = $this->argument('name');
-
-        return str_replace('CHART_NAME', $name, $stub);
-    }
 }
