@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Dashworthy\Visualizations\Charts\Abstracts\Chart;
 use Dashworthy\Visualizations\Charts\Labels\Label;
 
-class CHART_NAME extends Chart
+class {{ class }} extends Chart
 {
     public function getLabel(): Label
     {

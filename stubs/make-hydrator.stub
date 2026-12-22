@@ -5,7 +5,7 @@ namespace {{ namespace }};
 use Illuminate\Support\Collection;
 use Dashworthy\Visualizations\Contracts\HydratorContract;
 
-class HYDRATOR_NAME implements HydratorContract
+class {{ class }} implements HydratorContract
 {
     /**
      * The field keying each row, named as the grid author declared it — 'ID' for a

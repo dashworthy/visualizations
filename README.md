@@ -11,8 +11,14 @@ A Laravel package for building data visualizations. Define DataGrids, Charts, an
 
 ```bash
 composer require dashworthy/visualizations
-php artisan vendor:publish --tag="visualizations-migrations"
-php artisan migrate
+```
+
+Laravel discovers the service provider. The package has no migrations.
+
+To change the normalizers or the filter operations, publish the config file to `config/visualizations.php`:
+
+```bash
+php artisan vendor:publish --tag="visualizations-config"
 ```
 
 ## Quick Example

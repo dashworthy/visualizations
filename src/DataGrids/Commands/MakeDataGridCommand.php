@@ -19,13 +19,4 @@ class MakeDataGridCommand extends GeneratorCommand
     {
         return __DIR__.'/../../../stubs/make-data-grid.stub';
     }
-
-    public function replaceClass($stub, $name): string
-    {
-        $stub = parent::replaceClass($stub, $name);
-
-        $name = $this->argument('name');
-
-        return str_replace('DATA_GRID_NAME', $name, $stub);
-    }
 }
