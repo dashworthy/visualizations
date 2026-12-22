@@ -7,7 +7,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Dashworthy\Visualizations\DataGrids\Abstracts\DataGrid;
 
-class DATA_GRID_NAME extends DataGrid
+class {{ class }} extends DataGrid
 {
     public function getColumns(): Collection
     {
