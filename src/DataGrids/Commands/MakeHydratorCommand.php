@@ -19,13 +19,4 @@ class MakeHydratorCommand extends GeneratorCommand
     {
         return __DIR__.'/../../../stubs/make-hydrator.stub';
     }
-
-    public function replaceClass($stub, $name): string
-    {
-        $stub = parent::replaceClass($stub, $name);
-
-        $name = $this->argument('name');
-
-        return str_replace('HYDRATOR_NAME', $name, $stub);
-    }
 }

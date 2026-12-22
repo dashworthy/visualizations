@@ -3,6 +3,7 @@
 use App\Hydrators\CompilableHydrator;
 use Dashworthy\Visualizations\Contracts\HydratorContract;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 /**
  * GeneratorCommand returns false when the file already exists, and (int) false is 0 — so
@@ -69,3 +70,30 @@ test('the generated hydrator is valid php that satisfies the contract', function
         ->and($hydrator->keyedBy())->toBeString()
         ->and($hydrator->resolve(collect([1, 2])))->toBeArray();
 });
+
+test('make hydrator command names the class by its base name and the namespace by its path', function (string $name, string $path, string $namespace, string $class) {
+    $generated = app_path($path);
+    expect($generated)->not->toBeFile();
+
+    try {
+        $this->artisan('make:hydrator', ['name' => $name])
+            ->assertExitCode(0);
+
+        expect($generated)->toBeFile();
+
+        $content = file_get_contents($generated);
+        // Stops before \r too: a Windows checkout can give the stub CRLF line endings.
+        preg_match('/^namespace [^\r\n]*/m', $content, $namespaceLine);
+        preg_match('/^class [^\r\n]*/m', $content, $classLine);
+
+        expect($namespaceLine[0] ?? null)->toBe("namespace {$namespace};")
+            ->and($classLine[0] ?? null)->toBe("class {$class} implements HydratorContract");
+    } finally {
+        File::deleteDirectory(app_path(Str::before($path, '/')));
+    }
+})->with([
+    'a plain name' => ['UserNotesHydrator', 'Hydrators/UserNotesHydrator.php', 'App\Hydrators', 'UserNotesHydrator'],
+    'a path under the default namespace' => ['People/UserNotesHydrator', 'Hydrators/People/UserNotesHydrator.php', 'App\Hydrators\People', 'UserNotesHydrator'],
+    'a nested path with slashes' => ['App/Domains/Access/People/Hydrators/UserNotesHydrator', 'Domains/Access/People/Hydrators/UserNotesHydrator.php', 'App\Domains\Access\People\Hydrators', 'UserNotesHydrator'],
+    'a fully qualified name with backslashes' => ['App\Domains\Access\People\Hydrators\UserNotesHydrator', 'Domains/Access/People/Hydrators/UserNotesHydrator.php', 'App\Domains\Access\People\Hydrators', 'UserNotesHydrator'],
+]);
