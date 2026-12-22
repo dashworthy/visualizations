@@ -19,13 +19,4 @@ class MakeMetricCommand extends GeneratorCommand
     {
         return __DIR__.'/../../../stubs/make-metric.stub';
     }
-
-    public function replaceClass($stub, $name): string
-    {
-        $stub = parent::replaceClass($stub, $name);
-
-        $name = $this->argument('name');
-
-        return str_replace('METRIC_NAME', $name, $stub);
-    }
 }

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Dashworthy\Visualizations\Metrics\Abstracts\Metric;
 use Dashworthy\Visualizations\Metrics\Value;
 
-class METRIC_NAME extends Metric
+class {{ class }} extends Metric
 {
     public function getValue(): Value
     {
