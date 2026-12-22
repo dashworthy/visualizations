@@ -6,9 +6,7 @@ use Dashworthy\Visualizations\Abstracts\FilterOperation;
 use Dashworthy\Visualizations\Abstracts\Visualizable;
 use Dashworthy\Visualizations\Data\FilterData;
 use Dashworthy\Visualizations\Enums\FilterOperator;
-use Dashworthy\Visualizations\Enums\FilterSetOperator;
 use Dashworthy\Visualizations\Rules\ScalarRule;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 
 class NotIn extends FilterOperation
@@ -31,32 +29,50 @@ class NotIn extends FilterOperation
         ];
     }
 
+    /**
+     * The listed values are left out. A null in the list leaves out the rows with no value as well, in the same
+     * condition, so it never reaches past the filter's own clause into the rest of its set.
+     */
     protected function buildExpression(Visualizable $visualizable, FilterData $filterData): string
     {
+        $column = $visualizable->getFilterWith();
+        $values = $this->getValuesBesidesNull($filterData);
         // You MUST have one parameter per item in the array
-        $placeholders = implode(',', array_fill(0, count($this->getNormalizedValues($filterData)), '?'));
+        $notListed = $column.' NOT IN ('.implode(',', array_fill(0, count($values), '?')).')';
 
-        return $visualizable->getFilterWith()." NOT IN ($placeholders)";
-    }
+        if (! $this->listsNull($filterData)) {
+            return $notListed;
+        }
 
-    protected function buildBindings(Visualizable $visualizable, FilterData $filterData): array
-    {
-        return [...$visualizable->getFilterWithBindings(), ...$this->getNormalizedValues($filterData)];
+        return $values === [] ? $column.' IS NOT NULL' : '('.$notListed.' AND '.$column.' IS NOT NULL)';
     }
 
     /**
-     * @throws \Exception
+     * The column's bindings for each time the expression references it, with the listed values after the first.
      */
-    public function handle(Builder $query, Visualizable $visualizable, FilterData $filterData, FilterSetOperator $filterOperator = FilterSetOperator::AND): Builder
+    protected function buildBindings(Visualizable $visualizable, FilterData $filterData): array
     {
-        parent::handle($query, $visualizable, $filterData, $filterOperator);
+        $columnBindings = $visualizable->getFilterWithBindings();
+        $values = $this->getValuesBesidesNull($filterData);
 
-        // If one of the values is null, we need to add a whereNotNull clause
-        if (in_array(null, $this->getNormalizedValues($filterData))) {
-            $query->orWhereNotNull($visualizable->getFilterWith());
+        if (! $this->listsNull($filterData)) {
+            return [...$columnBindings, ...$values];
         }
 
-        return $query;
+        return $values === [] ? $columnBindings : [...$columnBindings, ...$values, ...$columnBindings];
+    }
+
+    private function listsNull(FilterData $filterData): bool
+    {
+        return in_array(null, $this->getNormalizedValues($filterData), true);
+    }
+
+    /**
+     * @return array<int, mixed>
+     */
+    private function getValuesBesidesNull(FilterData $filterData): array
+    {
+        return array_values(array_filter($this->getNormalizedValues($filterData), fn (mixed $value): bool => $value !== null));
     }
 
     /**
