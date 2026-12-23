@@ -28,7 +28,7 @@ test('handles the filter', function () {
 
     $query->shouldReceive('whereRaw')
         ->once()
-        ->with('(name NOT LIKE ? OR name IS NULL)', ['%value%'])
+        ->with('(name NOT LIKE ? ESCAPE \'!\' OR name IS NULL)', ['%value%'])
         ->andReturnSelf();
 
     $filter = new DoesNotContain;
@@ -48,7 +48,7 @@ test('binds the visualizable bindings for each reference to it', function () {
 
     $query->shouldReceive('whereRaw')
         ->once()
-        ->with('(coalesce(name, ?) NOT LIKE ? OR coalesce(name, ?) IS NULL)', ['none', '%value%', 'none'])
+        ->with('(coalesce(name, ?) NOT LIKE ? ESCAPE \'!\' OR coalesce(name, ?) IS NULL)', ['none', '%value%', 'none'])
         ->andReturnSelf();
 
     (new DoesNotContain)->handle($query, $visualizable, $filterData);

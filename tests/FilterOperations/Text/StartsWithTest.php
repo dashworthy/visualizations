@@ -25,7 +25,7 @@ test('handles the filter', function () {
 
     $query->shouldReceive('whereRaw')
         ->once()
-        ->with('name LIKE ?', ['value%'])
+        ->with('name LIKE ? ESCAPE \'!\'', ['value%'])
         ->andReturnSelf();
 
     $filter = new StartsWith;

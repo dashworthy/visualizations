@@ -2,6 +2,12 @@
 
 All notable changes to `visualizations` will be documented in this file.
 
+## 1.0.1 - Unreleased
+
+### Fixed
+
+- `Contains`, `StartsWith`, `EndsWith` and `DoesNotContain` treat `%`, `_` and `!` in a filter value as literal characters. Before, `%` and `_` were LIKE wildcards, so a search for `_` or `%` matched every row. The four operations now escape the value with `!` and end their LIKE with `ESCAPE '!'`, which reads the same on MySQL, MariaDB, SQLite and PostgreSQL whether or not backslash escapes are on. A custom operation that builds a LIKE from a user's value can call `escapeLike()` and `LIKE_ESCAPE_CLAUSE` from `Abstracts\FilterOperation`.
+
 ## 1.0.0 - 2026-12-23
 
 The first stable release, cut from the `1.x` branch. It follows 0.5.0.
