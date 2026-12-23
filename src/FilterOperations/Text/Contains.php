@@ -16,11 +16,11 @@ class Contains extends FilterOperation
 
     protected function buildExpression(Visualizable $visualizable, FilterData $filterData): string
     {
-        return $visualizable->getFilterWith().' LIKE ?';
+        return $visualizable->getFilterWith().' LIKE ? '.LikePattern::ESCAPE_CLAUSE;
     }
 
     protected function buildBindings(Visualizable $visualizable, FilterData $filterData): array
     {
-        return [...$visualizable->getFilterWithBindings(), '%'.$filterData->value.'%'];
+        return [...$visualizable->getFilterWithBindings(), '%'.LikePattern::escape($filterData->value).'%'];
     }
 }

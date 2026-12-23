@@ -18,7 +18,7 @@ class DoesNotContain extends FilterOperation
     {
         $col = $visualizable->getFilterWith();
 
-        return '('.$col.' NOT LIKE ? OR '.$col.' IS NULL)';
+        return '('.$col.' NOT LIKE ? '.LikePattern::ESCAPE_CLAUSE.' OR '.$col.' IS NULL)';
     }
 
     /**
@@ -28,6 +28,6 @@ class DoesNotContain extends FilterOperation
     {
         $filterWithBindings = $visualizable->getFilterWithBindings();
 
-        return [...$filterWithBindings, '%'.$filterData->value.'%', ...$filterWithBindings];
+        return [...$filterWithBindings, '%'.LikePattern::escape($filterData->value).'%', ...$filterWithBindings];
     }
 }
