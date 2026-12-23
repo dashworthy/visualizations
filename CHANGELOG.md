@@ -6,7 +6,7 @@ All notable changes to `visualizations` will be documented in this file.
 
 ### Fixed
 
-- `Contains`, `StartsWith`, `EndsWith` and `DoesNotContain` match a `%`, `_` or `\` in the value literally. Before, `%` and `_` were LIKE wildcards, so a search for `_` matched every row.
+- `Contains`, `StartsWith`, `EndsWith` and `DoesNotContain` match a `%`, `_` or `\` in the value literally. Before, `%` and `_` were LIKE wildcards, so a search for `_` matched every non-empty value.
 
 ## 1.0.0 - 2026-12-23
 
